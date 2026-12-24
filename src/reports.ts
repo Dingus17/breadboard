@@ -9,9 +9,9 @@ import { DAY, RULES } from "./rules.ts";
 
 const ids = (rows: { id: number }[]): number[] => rows.map((r) => r.id);
 
-/** Markets that are not over, the ones closing soonest first. */
+/** Markets that are not over, the newest first. */
 export const openMarkets = (game: Game) =>
-  ids(game.db.all("SELECT id FROM markets WHERE status IN ('open', 'review') ORDER BY closes_at IS NULL, closes_at, id"))
+  ids(game.db.all("SELECT id FROM markets WHERE status IN ('open', 'review') ORDER BY created_at DESC, id DESC"))
     .map((id) => market(game, id));
 
 export interface Investment {

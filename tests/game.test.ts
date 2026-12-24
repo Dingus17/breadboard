@@ -6,7 +6,7 @@ import {
 } from "../src/markets.ts";
 import { crumbdump, crumbsOf, fine, join, player, setUsername } from "../src/players.ts";
 import {
-  bakery, cancellations, investments, leaderboard, pastInvestments, recentCloses, trades, waitingForReview,
+  bakery, cancellations, investments, leaderboard, openMarkets, pastInvestments, recentCloses, trades, waitingForReview,
 } from "../src/reports.ts";
 import { DAY, HOUR, WEEK, crumbs } from "../src/rules.ts";
 import { NO, YES, newGame } from "./helpers.ts";
@@ -235,6 +235,24 @@ test("the reports: investments, loaves, trades and recent closes", () => {
   assert.deepEqual(investments(game, ana), []);
   clock.time += 31 * DAY;
   assert.deepEqual(recentCloses(game), [], "they time off");
+});
+
+test("the newest markets come first, whenever they close", () => {
+  const { game, clock, add, open, admin } = newGame();
+  const ana = add("ana");
+  const first = open(admin, { closesAt: clock.time + DAY });
+  clock.time += HOUR;
+  const second = open(admin);
+  const third = open(admin, { closesAt: clock.time + WEEK });
+  clock.time += HOUR;
+  const fourth = open(admin, { closesAt: clock.time + HOUR });
+  const listed = () => openMarkets(game).map((m) => m.id);
+  assert.deepEqual(listed(), [fourth, third, second, first], "two made at the same moment go by number");
+  for (const id of [second, fourth, first]) back(game, ana, id, YES, crumbs(5));
+  assert.deepEqual(listed(), [fourth, third, second, first], "a bet doesn't move a market");
+  assert.deepEqual(investments(game, ana).map((i) => i.marketId), [fourth, second, first]);
+  cancel(game, admin, third, "Asked twice");
+  assert.deepEqual(listed(), [fourth, second, first]);
 });
 
 test("markets are checked, and history can't be rewritten", () => {
