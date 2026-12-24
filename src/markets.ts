@@ -68,9 +68,10 @@ export function holdings({ db }: Game, marketId: number, playerId: number): Hold
 
 /** How many more of this player's markets the Bakery will back this week. */
 export function houseMarketsLeft({ db, now }: Game, playerId: number): number {
-  // Cancelled ones count too, or cancelling would win the allowance back.
+  // Cancelled ones count too, or cancelling would win the allowance back. House
+  // markets don't: their creator paid nothing.
   const { used } = db.get<{ used: number }>(
-    "SELECT COUNT(*) AS used FROM markets WHERE creator_id = ? AND house_starter > 0 AND created_at > ?",
+    "SELECT COUNT(*) AS used FROM markets WHERE creator_id = ? AND creator_starter > 0 AND house_starter > 0 AND created_at > ?",
     playerId, now() - WEEK,
   )!;
   return Math.max(0, RULES.houseMarketsPerWeek - used);
@@ -82,10 +83,12 @@ export interface NewMarket {
   options: string[];
   closesAt?: number;
   /**
-   * What goes in the pot to begin with. A player pays it, and the Bakery may add
-   * to it. For an admin the Bakery pays it all. Nobody gets it back.
+   * What goes in the pot to begin with. The creator pays it, and the Bakery may
+   * add to it. In a house market the Bakery pays it all. Nobody gets it back.
    */
   starter?: number;
+  /** Admins only: a house market, free to open. */
+  house?: boolean;
 }
 
 export function createMarket(game: Game, creatorId: number, input: NewMarket): number {
@@ -100,14 +103,14 @@ export function createMarket(game: Game, creatorId: number, input: NewMarket): n
 
   return db.atomic(() => {
     const creator = player(game, creatorId);
-    const admin = isAdmin(game, creatorId);
-    const starter = input.starter ?? (admin ? RULES.adminStarter : RULES.minStarter);
+    const isHouse = input.house === true;
+    if (isHouse) requireAdmin(game, creatorId);
+    const starter = input.starter ?? (isHouse ? RULES.houseMarketStarter : RULES.minStarter);
     if (!Number.isInteger(starter) || starter < RULES.minStarter) {
       throw new RuleError(`A starter is at least ${show(RULES.minStarter)} crumbs.`);
     }
-    const backed = !admin && houseMarketsLeft(game, creatorId) > 0;
-    const own = admin ? 0 : starter;
-    const house = admin ? starter : backed ? RULES.houseStarter : 0;
+    const own = isHouse ? 0 : starter;
+    const house = isHouse ? starter : houseMarketsLeft(game, creatorId) > 0 ? RULES.houseStarter : 0;
     const pot = openAccount(db, "pot");
     const id = db.run(
       `INSERT INTO markets (account_id, creator_id, title, description, creator_starter, house_starter, depth, created_at, closes_at)

@@ -13,6 +13,7 @@ const HELP = `
   as <name>                          become a player (admin is the admin)
   new <title> | <options> | <time>   open a market:  new Will it rain? | Yes, No | 2d
   new <title> | <options> | <time> | <starter>       with a bigger starter, for calmer odds
+  house <title> | <options> | <time> | <starter>     as admin, free and paid for by the Bakery
   markets                            what is open
   market <id>                        one market, with its trades
   quote <id> <option> <crumbs>       see a bet without making it
@@ -61,21 +62,25 @@ function printMarket(m: markets.Market): void {
   console.log(`  #${m.id} ${m.title}   ${oddsLine(m)}   (${state})`);
 }
 
+function openMarket(rest: string, house: boolean): void {
+  const [title = "", options = "", closes, starter] = rest.split("|").map((s) => s.trim());
+  const id = markets.createMarket(game, me, {
+    title,
+    house,
+    options: options.split(","),
+    ...(closes ? { closesAt: time + duration(closes) } : {}),
+    ...(starter ? { starter: crumbs(Number(starter)) } : {}),
+  });
+  const m = markets.market(game, id);
+  printMarket(m);
+  console.log(`  Starter: you put in ${show(m.creator_starter)} and the Bakery added ${show(m.house_starter)}.`);
+}
+
 const commands: Record<string, (rest: string) => void> = {
   help: () => console.log(HELP),
   as: become,
-  new(rest) {
-    const [title = "", options = "", closes, starter] = rest.split("|").map((s) => s.trim());
-    const id = markets.createMarket(game, me, {
-      title,
-      options: options.split(","),
-      ...(closes ? { closesAt: time + duration(closes) } : {}),
-      ...(starter ? { starter: crumbs(Number(starter)) } : {}),
-    });
-    const m = markets.market(game, id);
-    printMarket(m);
-    console.log(`  Starter: you put in ${show(m.creator_starter)} and the Bakery added ${show(m.house_starter)}.`);
-  },
+  new: (rest) => openMarket(rest, false),
+  house: (rest) => openMarket(rest, true),
   markets: () => reports.openMarkets(game).forEach(printMarket),
   market(rest) {
     const m = markets.market(game, Number(rest));

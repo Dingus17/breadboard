@@ -25,7 +25,8 @@ for (let seed = 1; seed <= 60; seed++) {
     const { game, add, open, admin } = newGame();
     const players = [admin, ...["ana", "ben", "cat", "dan"].map(add)];
     const labels = ["a", "b", "c", "d", "e", "f"].slice(0, 2 + upTo(5));
-    const id = open(pick(players), { options: labels, starter: pick([500, 2_500, 20_000]) });
+    const opener = pick(players);
+    const id = open(opener, { options: labels, starter: pick([500, 2_500, 20_000]), house: opener === admin && chance(0.5) });
     const { account_id: pot, creator_id: creator, creator_starter, house_starter } = market(game, id);
     const minted = -balance(game.db, OVEN);
 

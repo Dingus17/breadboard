@@ -163,9 +163,25 @@ test("the admin's parts are shown to, and work for, admins only", async (t) => {
   assert.equal(crumbsOf(game, ben), crumbs(495));
 });
 
+test("the house market box is there, and works, for admins only", async (t) => {
+  const { game, get, post } = await site(t);
+  const form = { title: "Will it rise?", options: "Yes\nNo", starter: "60", house: "yes" };
+  assert.doesNotMatch(await (await get("/")).text(), /House market/);
+  assert.match(await (await get("/", "admin")).text(), /name="house"/);
+  assert.equal((await post("/markets", form)).status, 422, "a player who sends it anyway");
+  assert.equal((await post("/markets", form, "admin")).status, 303);
+  assert.deepEqual([market(game, 1).creator_starter, market(game, 1).house_starter], [0, crumbs(60)]);
+  assert.match(await (await get("/markets/1")).text(), /a house market by/);
+  assert.equal((await post("/markets", { ...form, house: "" }, "admin")).status, 303);
+  assert.equal(market(game, 2).creator_starter, crumbs(60), "unticked, the admin pays");
+  const again = await (await post("/markets", { ...form, title: "" }, "admin")).text();
+  assert.match(again, /name="house"[^>]* checked/, "stays ticked after a mistake");
+});
+
 test("nobody's email address is on any page", async (t) => {
   const { game, get, admin } = await site(t);
   setUsername(game, admin, "Boss");
+  game.admins.push("admin@dev");
   bakeDemo(game);
   const last = game.db.get<{ id: number }>("SELECT MAX(id) AS id FROM markets")!.id;
   const paths = ["/", "/investments", ...Array.from({ length: last }, (_, i) => `/markets/${i + 1}`)];

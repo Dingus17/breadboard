@@ -36,6 +36,7 @@ export function bakeDemo(game: Game): void {
     options: ["Something with subtitles", "A Christmas film again", "Whatever Dan picks", "We talk over it", "Nobody turns up"],
     description: "Whatever is on screen at 9pm counts. Changing the film after that changes nothing.",
     closesAt: real() + 2 * DAY + 5 * HOUR,
+    house: true,
     starter: crumbs(100),
   });
   const late = createMarket(game, ana, {

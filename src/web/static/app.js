@@ -13,6 +13,15 @@ closes?.form.addEventListener("submit", () => {
   closes.form.elements.closesAt.value = closes.value ? new Date(closes.value).getTime() : "";
 });
 
+// Ticking "House market" suggests the usual house amount, and unticking it goes
+// back. An amount someone typed is left alone.
+const house = document.querySelector("input[name=house]");
+house?.addEventListener("change", () => {
+  const { starter } = house.form.elements;
+  const [from, to] = house.checked ? [starter.defaultValue, house.dataset.starter] : [house.dataset.starter, starter.defaultValue];
+  if (starter.value === from) starter.value = to;
+});
+
 // Say what a bet or a slice would do before it is made. The quoted figure is
 // sent along, so the server can refuse if the odds got worse in between.
 for (const form of document.querySelectorAll("form[data-quote]")) {

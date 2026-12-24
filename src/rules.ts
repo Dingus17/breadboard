@@ -17,8 +17,8 @@ export const RULES = {
   /** What the Bakery adds to a player's market, and how many it backs a week. */
   houseStarter: crumbs(20),
   houseMarketsPerWeek: 2,
-  /** What the Bakery puts in an admin's market, unless the admin says otherwise. */
-  adminStarter: crumbs(25),
+  /** What the Bakery puts in a house market, unless the admin picks an amount. */
+  houseMarketStarter: crumbs(25),
 
   /** How long a finished market stays in the histories. */
   historyDays: 30,

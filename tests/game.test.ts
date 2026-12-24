@@ -49,14 +49,24 @@ test("the Bakery backs two markets a week for each player", () => {
   assert.equal(houseMarketsLeft(game, ana), 2);
 });
 
-test("admins open markets free, and can give a special event a big starter", () => {
-  const { game, open, admin } = newGame();
-  open(admin);
-  const event = open(admin, { starter: crumbs(500) });
-  open(admin);
+test("a house market is free for its admin, and the Bakery pays what they set", () => {
+  const { game, open, add, admin } = newGame();
+  open(admin, { house: true });
+  const event = open(admin, { house: true, starter: crumbs(500) });
   assert.equal(crumbsOf(game, admin), crumbs(500));
-  assert.deepEqual(bakery(game), { crumbs: -crumbs(550), inStarters: crumbs(550) });
+  assert.deepEqual(bakery(game), { crumbs: -crumbs(525), inStarters: crumbs(525) });
   assert.ok(quoteBack(game, event, YES, crumbs(50)).oddsAfter[YES]! < 0.54, "a big starter keeps the odds calm");
+  assert.equal(houseMarketsLeft(game, admin), 2, "house markets don't use up the admin's own allowance");
+  assert.throws(() => open(admin, { house: true, starter: crumbs(4) }), /at least 5/);
+  assert.throws(() => open(add("ana"), { house: true }), /Only an admin/);
+});
+
+test("an admin's own market costs the same as anyone's", () => {
+  const { game, open, admin } = newGame();
+  const m = market(game, open(admin));
+  assert.deepEqual([m.creator_starter, m.house_starter], [crumbs(5), crumbs(20)]);
+  assert.equal(crumbsOf(game, admin), crumbs(495));
+  assert.equal(houseMarketsLeft(game, admin), 1);
 });
 
 test("a player can put in a bigger starter, from their own crumbs", () => {

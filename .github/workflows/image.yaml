@@ -1,8 +1,10 @@
+# A push to main is tested. A version tag, such as 1.2.0, is also published.
 name: image
 
 on:
   push:
     branches: [main]
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
 
 permissions:
   contents: read
@@ -19,13 +21,15 @@ jobs:
           persist-credentials: false
       - name: Build, which also runs the tests
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA::12}"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_REF_NAME"
           echo "image=$image" >> "$GITHUB_ENV"
           docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --tag "$image" .
-      - name: Push, and say what to deploy
+      - name: Publish, and say what to deploy
+        if: github.ref_type == 'tag'
         env:
           token: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$token" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           docker push "$image"
-          echo "\`$(docker inspect --format '{{index .RepoDigests 0}}' "$image" | sed "s|@|:${GITHUB_SHA::12}@|")\`" >> "$GITHUB_STEP_SUMMARY"
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$image" | cut -d@ -f2)
+          echo "\`$image@$digest\`" >> "$GITHUB_STEP_SUMMARY"
