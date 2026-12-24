@@ -61,6 +61,15 @@ test("a house market is free for its admin, and the Bakery pays what they set", 
   assert.throws(() => open(add("ana"), { house: true }), /Only an admin/);
 });
 
+test("house markets are golden unless the admin says not, and no others are", () => {
+  const { game, open, add, admin } = newGame();
+  const golden = (id: number) => market(game, id).golden;
+  assert.equal(golden(open(admin, { house: true })), 1);
+  assert.equal(golden(open(admin, { house: true, golden: false })), 0);
+  assert.equal(golden(open(admin, { golden: true })), 0, "not a house market");
+  assert.equal(golden(open(add("ana"), { golden: true })), 0);
+});
+
 test("an admin's own market costs the same as anyone's", () => {
   const { game, open, admin } = newGame();
   const m = market(game, open(admin));

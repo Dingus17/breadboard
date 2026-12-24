@@ -16,6 +16,8 @@ export interface MarketRow {
   status: "open" | "review" | "resolved" | "cancelled";
   creator_starter: number;
   house_starter: number;
+  /** 1 if it stands out with a golden border. */
+  golden: number;
   depth: number;
   created_at: number;
   closes_at: number | null;
@@ -89,6 +91,8 @@ export interface NewMarket {
   starter?: number;
   /** Admins only: a house market, free to open. */
   house?: boolean;
+  /** Whether a house market gets the golden border. It does unless this is false. */
+  golden?: boolean;
 }
 
 export function createMarket(game: Game, creatorId: number, input: NewMarket): number {
@@ -113,9 +117,9 @@ export function createMarket(game: Game, creatorId: number, input: NewMarket): n
     const house = isHouse ? starter : houseMarketsLeft(game, creatorId) > 0 ? RULES.houseStarter : 0;
     const pot = openAccount(db, "pot");
     const id = db.run(
-      `INSERT INTO markets (account_id, creator_id, title, description, creator_starter, house_starter, depth, created_at, closes_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      pot, creatorId, title, description, own, house, depthFor(own + house, labels.length), now(), closesAt,
+      `INSERT INTO markets (account_id, creator_id, title, description, creator_starter, house_starter, golden, depth, created_at, closes_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      pot, creatorId, title, description, own, house, Number(isHouse && input.golden !== false), depthFor(own + house, labels.length), now(), closesAt,
     );
     labels.forEach((label, idx) => db.run("INSERT INTO options (market_id, idx, label) VALUES (?, ?, ?)", id, idx, label));
     move(game, { from: creator.account_id, to: pot, amount: own, reason: "starter", marketId: id });

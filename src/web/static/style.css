@@ -17,6 +17,8 @@
   --up: #14704a;
   --down: #b82445;
   --blush: #fdeaee;
+  --gold: #eeb000;
+  --glow: rgb(245 178 0 / .6);
   /* Options, in order. Checked for colour blindness; a name is always beside them. */
   --c0: #3558d4; --c1: #d63a5b; --c2: #d99a00; --c3: #0f94a8; --c4: #e06a1b;
   --c5: #8a4fc7; --c6: #1f8a5b; --c7: #ee7fac; --c8: #6b7280; --c9: #a3a9b3;
@@ -33,6 +35,8 @@
     --up: #6fd6a4;
     --down: #ff8fa5;
     --blush: #3a2029;
+    --gold: #ffd34d;
+    --glow: rgb(255 211 77 / .42);
     --c0: #6d8cf5; --c1: #e85674; --c2: #c98f0a; --c3: #1a9db0; --c4: #d9691f;
     --c5: #a274dd; --c6: #2f9e6c; --c7: #d86f9f; --c8: #8b94a1; --c9: #626b78;
   }
@@ -80,7 +84,7 @@ textarea { resize: vertical; }
 .check { display: flex; align-items: start; gap: .6rem; }
 .check input { flex: none; width: 1.15rem; height: 1.15rem; margin: .17rem 0 0; accent-color: var(--ink); }
 .check small { display: block; font-weight: 400; }
-.new form:has([name=house]:checked) .pays { display: none; }
+.new form:has([name=house]:checked) .pays, .new form:not(:has([name=house]:checked)) .golden-choice { display: none; }
 ::placeholder { color: var(--quiet); opacity: .8; }
 fieldset { border: 0; min-width: 0; }
 legend { padding: 0; font-weight: 500; }
@@ -130,6 +134,11 @@ td small { display: block; }
 .card h3 { font-size: 1.125rem; text-wrap: balance; }
 .card h3 a { color: inherit; text-decoration: none; }
 .card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: .8rem; }
+/* A house special: the one card that is allowed to show off. */
+.card.golden { border: 2px solid var(--gold); padding: calc(1.1rem - 1px); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 28%, transparent), 0 0 26px 3px var(--glow); }
+.card.golden:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 45%, transparent), 0 0 34px 6px var(--glow); }
+.special { width: fit-content; padding: .1rem .65rem; border-radius: 1rem; background: var(--butter); color: #262a35; font-size: .875rem; font-weight: 600; }
+.card .special { position: absolute; top: 0; left: 1rem; transform: translateY(-55%); }
 .odds li { display: flex; align-items: center; gap: .55rem; padding: .16rem 0; }
 .odds span { min-width: 0; overflow-wrap: anywhere; }
 .odds strong { margin-left: auto; font-weight: 650; }

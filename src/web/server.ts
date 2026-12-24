@@ -74,6 +74,7 @@ function newMarket({ game, me, form }: Context): string {
     ...(form.get("closesAt") ? { closesAt: whole(form, "closesAt") } : {}),
     starter: amount(form, "starter"),
     house: form.get("house") === "yes",
+    golden: form.get("golden") === "yes",
   });
   return `/markets/${id}?done=opened`;
 }

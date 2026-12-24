@@ -129,10 +129,14 @@ export const missing = (game: Game, me: number, text: string): Html =>
 
 const SHOWN = 4;
 
+const special = (m: Market): Html | false =>
+  m.golden === 1 && html`<p class="special">House special, starter ${fmt(m.house_starter)}</p>`;
+
 function card(game: Game, m: Market): Html {
   const ranked = m.labels.map((label, i) => ({ label, i, p: m.odds[i]! }));
   if (ranked.length > SHOWN) ranked.sort((a, b) => b.p - a.p);
-  return html`<li class="card">
+  return html`<li class="card${m.golden === 1 && " golden"}">
+  ${special(m)}
   <h3><a href="/markets/${m.id}">${m.title}</a></h3>
   ${loaf(m)}
   <ul class="odds">${ranked.slice(0, SHOWN).map((o) => html`<li>${key(o.i)}<span>${o.label}</span><strong>${pct(o.p)}</strong></li>`)}</ul>
@@ -153,7 +157,8 @@ function newMarketForm(game: Game, me: number, form: URLSearchParams): Html {
     <label>How it is decided<textarea name="description" rows="4" maxlength="2000" placeholder="What counts, and what doesn't">${form.get("description")}</textarea></label>
     <label>Closes, if it needs to<input type="datetime-local" name="closes" value="${form.get("closes")}"><input type="hidden" name="closesAt"></label>
     <label>Starter, in crumbs<input name="starter" inputmode="decimal" required value="${form.get("starter") ?? typed(RULES.minStarter)}"></label>
-    ${isAdmin(game, me) && html`<label class="full check"><input type="checkbox" name="house" value="yes" data-starter="${typed(RULES.houseMarketStarter)}"${form.get("house") === "yes" && html` checked`}><span>House market<small>Free to open. The Bakery pays the whole starter, whatever amount you set above.</small></span></label>`}
+    ${isAdmin(game, me) && html`<label class="full check"><input type="checkbox" name="house" value="yes" data-starter="${typed(RULES.houseMarketStarter)}"${form.get("house") === "yes" && html` checked`}><span>House market<small>Free to open. The Bakery pays the whole starter, whatever amount you set above.</small></span></label>
+    <label class="full check golden-choice"><input type="checkbox" name="golden" value="yes"${(!form.has("title") || form.get("golden") === "yes") && html` checked`}><span>Golden border<small>Marks it as a house special. Untick for an ordinary card.</small></span></label>`}
     <p class="full hint">The starter goes in the pot before anyone bets. A bigger one means calmer odds. <span class="pays">${help}</span> Nobody gets a starter back.</p>
     <p class="full"><button class="button">Open the market</button></p>
   </form>
@@ -332,6 +337,7 @@ export function market(game: Game, me: number, id: number, notice?: Notice, form
   return layout(game, me, `${m.title} · Breadboard`, notice, html`
 <div class="market">
 <div class="about">
+  ${special(m)}
   <h1>${m.title}</h1>
   <p class="quiet">${state(game, m)} · ${m.creator_starter === 0 ? "a house market by" : "started by"} ${player(game, m.creator_id).username} · ${fmt(reports.traded(game, id))} traded · starter ${fmt(pot)}</p>
   ${m.cancel_reason && html`<p class="warning">Cancelled: ${m.cancel_reason}</p>`}

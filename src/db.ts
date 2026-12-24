@@ -3,7 +3,7 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 
 // In order. To change the database later, add a file here; never edit an old
 // one, because real games have already been through it.
-const MIGRATIONS = ["schema.sql"];
+const MIGRATIONS = ["schema.sql", "002_golden.sql"];
 
 export class Db {
   readonly #sqlite: DatabaseSync;

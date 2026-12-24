@@ -174,8 +174,13 @@ test("the house market box is there, and works, for admins only", async (t) => {
   assert.match(await (await get("/markets/1")).text(), /a house market by/);
   assert.equal((await post("/markets", { ...form, house: "" }, "admin")).status, 303);
   assert.equal(market(game, 2).creator_starter, crumbs(60), "unticked, the admin pays");
+  assert.equal(market(game, 1).golden, 0, "the golden border was unticked");
+  assert.doesNotMatch(await (await get("/")).text(), /House special|card golden/);
+  await post("/markets", { ...form, golden: "yes" }, "admin");
+  assert.match(await (await get("/")).text(), /card golden[\s\S]*House special, starter 60/);
   const again = await (await post("/markets", { ...form, title: "" }, "admin")).text();
   assert.match(again, /name="house"[^>]* checked/, "stays ticked after a mistake");
+  assert.doesNotMatch(again, /name="golden"[^>]* checked/, "and the border stays unticked");
 });
 
 test("nobody's email address is on any page", async (t) => {
