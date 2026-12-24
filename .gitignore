@@ -1,0 +1,6 @@
+node_modules/
+# Game data. It holds friends' email addresses, so it never goes in Git.
+*.db
+*.db-shm
+*.db-wal
+.env
