@@ -226,7 +226,7 @@ test("the reports: investments, loaves, trades and recent closes", () => {
   assert.ok(mine!.value < 2000, "Ben's bet pushed Red down");
   const loaves = leaderboard(game);
   assert.equal(loaves.find((l) => l.playerId === ana)!.loaf, crumbs(480) + mine!.value);
-  assert.equal(loaves.at(-1)!.username, "ana");
+  assert.deepEqual(loaves.slice(-2).map((l) => [l.username, l.crumbs]), [["ana", crumbs(480)], ["ben", crumbs(460)]], "ranked by crumbs in hand");
   assert.deepEqual(trades(game, id).map((t) => [t.username, t.kind, t.option]), [["ben", "back", "Blue"], ["ana", "back", "Red"]]);
   resolve(game, admin, id, 2);
   const [closed] = recentCloses(game);
