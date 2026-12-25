@@ -124,7 +124,7 @@ const commands: Record<string, (rest: string) => void> = {
     console.log(`  Next crumbdump: ${when(players.nextCrumbdump(game, me))}. Markets the Bakery will still back this week: ${markets.houseMarketsLeft(game, me)}.`);
   },
   board() {
-    reports.leaderboard(game).forEach((l, i) => console.log(`  ${i + 1}. ${l.username}  ${show(l.loaf)}  (${show(l.crumbs)} in hand, ${show(l.invested)} invested)`));
+    reports.leaderboard(game).forEach((l, i) => console.log(`  ${i + 1}. ${l.username}  ${show(l.crumbs)}  (+${show(l.invested)} in the oven)`));
     commands.bakery!("");
   },
   bakery() {

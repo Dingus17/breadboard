@@ -148,6 +148,7 @@ td small { display: block; }
 .you details { margin-top: .5rem; color: var(--quiet); }
 .board td:first-child { width: 2.4rem; color: var(--quiet); }
 .board td:last-child { text-align: right; font-weight: 600; }
+.board small { font-weight: 400; }
 .board .mine th { font-weight: 700; }
 .board .mine { background: color-mix(in srgb, var(--butter) 38%, transparent); }
 .board td:first-child { padding-left: .6rem; } .board td:last-child { padding-right: .6rem; }

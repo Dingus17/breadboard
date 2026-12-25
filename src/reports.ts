@@ -58,12 +58,12 @@ export function loaf(game: Game, playerId: number, open = openMarkets(game)): Lo
   return { playerId, username: player(game, playerId).username, crumbs, invested, loaf: crumbs + invested };
 }
 
-/** Biggest loaf first. */
+/** Most crumbs in hand first, so odds moving in open markets never changes the order. */
 export function leaderboard(game: Game): Loaf[] {
   const open = openMarkets(game);
   return ids(game.db.all("SELECT id FROM players"))
     .map((id) => loaf(game, id, open))
-    .sort((a, b) => b.loaf - a.loaf || a.username.localeCompare(b.username));
+    .sort((a, b) => b.crumbs - a.crumbs || a.username.localeCompare(b.username));
 }
 
 /** The house: what it has, and what it has put into markets still running. */

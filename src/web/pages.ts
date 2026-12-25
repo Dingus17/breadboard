@@ -185,9 +185,9 @@ function you(game: Game, me: number): Html {
 function leaderboard(game: Game, me: number): Html {
   const bakery = reports.bakery(game);
   return html`<section>
-  <h2>Biggest loaves</h2>
+  <h2>Most crumbs in hand</h2>
   <table class="board">
-    <tbody>${reports.leaderboard(game).map((l, i) => html`<tr${l.playerId === me && html` class="mine"`}><td>${i + 1}</td><th scope="row">${l.username}</th><td>${fmt(l.loaf)}</td></tr>`)}</tbody>
+    <tbody>${reports.leaderboard(game).map((l, i) => html`<tr${l.playerId === me && html` class="mine"`}><td>${i + 1}</td><th scope="row">${l.username}</th><td>${fmt(l.crumbs)}${l.invested > 0 && html`<small>(+${fmt(l.invested)} in the oven)</small>`}</td></tr>`)}</tbody>
     <tfoot><tr><td></td><th scope="row">The Bakery</th><td>${signed(bakery.crumbs)}</td></tr></tfoot>
   </table>
 </section>`;
