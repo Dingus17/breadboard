@@ -15,10 +15,10 @@ export const RULES = {
   /** The least a player puts in to open a market. They can choose to put in more. */
   minStarter: crumbs(5),
   /** What the Bakery adds to a player's market, and how many it backs a week. */
-  houseStarter: crumbs(20),
+  houseStarter: crumbs(95),
   houseMarketsPerWeek: 2,
   /** What the Bakery puts in a house market, unless the admin picks an amount. */
-  houseMarketStarter: crumbs(25),
+  houseMarketStarter: crumbs(200),
 
   /** How long a finished market stays in the histories. */
   historyDays: 30,
