@@ -16,7 +16,7 @@ export const RULES = {
   minStarter: crumbs(5),
   /** What the Bakery adds to a player's market, and how many it backs a week. */
   houseStarter: crumbs(95),
-  houseMarketsPerWeek: 2,
+  houseMarketsPerWeek: 4,
   /** What the Bakery puts in a house market, unless the admin picks an amount. */
   houseMarketStarter: crumbs(200),
 
