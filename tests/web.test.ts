@@ -5,7 +5,7 @@ import { test, type TestContext } from "node:test";
 import { bakeDemo } from "../src/demo.ts";
 import { back, holdings, market, quoteBack, resolve } from "../src/markets.ts";
 import { crumbsOf, join, setUsername } from "../src/players.ts";
-import { WEEK, crumbs } from "../src/rules.ts";
+import { RULES, WEEK, crumbs } from "../src/rules.ts";
 import { accessChecker } from "../src/web/access.ts";
 import { html } from "../src/web/html.ts";
 import { website } from "../src/web/server.ts";
@@ -161,6 +161,18 @@ test("the admin's parts are shown to, and work for, admins only", async (t) => {
   assert.equal((await post(`/markets/${id}/resolve`, { option: String(NO) }, "admin")).status, 303);
   assert.equal((await post("/fine", { player: String(ben), crumbs: "5", reason: "cancelling for fun" }, "admin")).status, 303);
   assert.equal(crumbsOf(game, ben), crumbs(495));
+});
+
+test("only admins see the Bakery", async (t) => {
+  const { get, add, open, admin } = await site(t);
+  const ana = add("ana");
+  const paths = ["/", "/investments", `/markets/${open(ana)}`, `/markets/${open(admin, { house: true })}`];
+  for (const path of paths) assert.doesNotMatch(await (await get(path)).text(), /Bakery/, path);
+  for (let i = 1; i < RULES.houseMarketsPerWeek; i++) open(ana);
+  const usedUp = await (await get("/")).text();
+  assert.match(usedUp, /used all your top-ups/);
+  assert.doesNotMatch(usedUp, /Bakery/);
+  assert.match(await (await get("/", "admin")).text(), /<tfoot>[\s\S]*The Bakery/);
 });
 
 test("the house market box is there, and works, for admins only", async (t) => {

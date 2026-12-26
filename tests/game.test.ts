@@ -37,16 +37,16 @@ test("the crumbdump is 100 crumbs, once a week", () => {
   crumbdump(game, ana);
 });
 
-test("the Bakery backs two markets a week for each player", () => {
+test("the Bakery backs four markets a week for each player", () => {
   const { game, clock, add, open } = newGame();
   const ana = add("ana");
-  const opened = [open(ana), open(ana), open(ana)].map((id) => market(game, id));
-  assert.deepEqual(opened.map((m) => [m.creator_starter, m.house_starter]), [[500, 2000], [500, 2000], [500, 0]]);
-  assert.equal(crumbsOf(game, ana), crumbs(485));
+  const opened = [1, 2, 3, 4, 5].map(() => market(game, open(ana)));
+  assert.deepEqual(opened.map((m) => [m.creator_starter, m.house_starter]), [[500, 9500], [500, 9500], [500, 9500], [500, 9500], [500, 0]]);
+  assert.equal(crumbsOf(game, ana), crumbs(475));
   cancel(game, ana, opened[0]!.id, "changed my mind");
   assert.equal(houseMarketsLeft(game, ana), 0, "cancelling doesn't win the allowance back");
   clock.time += WEEK;
-  assert.equal(houseMarketsLeft(game, ana), 2);
+  assert.equal(houseMarketsLeft(game, ana), 4);
 });
 
 test("a house market is free for its admin, and the Bakery pays what they set", () => {
@@ -54,9 +54,9 @@ test("a house market is free for its admin, and the Bakery pays what they set", 
   open(admin, { house: true });
   const event = open(admin, { house: true, starter: crumbs(500) });
   assert.equal(crumbsOf(game, admin), crumbs(500));
-  assert.deepEqual(bakery(game), { crumbs: -crumbs(525), inStarters: crumbs(525) });
+  assert.deepEqual(bakery(game), { crumbs: -crumbs(700), inStarters: crumbs(700) });
   assert.ok(quoteBack(game, event, YES, crumbs(50)).oddsAfter[YES]! < 0.54, "a big starter keeps the odds calm");
-  assert.equal(houseMarketsLeft(game, admin), 2, "house markets don't use up the admin's own allowance");
+  assert.equal(houseMarketsLeft(game, admin), 4, "house markets don't use up the admin's own allowance");
   assert.throws(() => open(admin, { house: true, starter: crumbs(4) }), /at least 5/);
   assert.throws(() => open(add("ana"), { house: true }), /Only an admin/);
 });
@@ -73,9 +73,9 @@ test("house markets are golden unless the admin says not, and no others are", ()
 test("an admin's own market costs the same as anyone's", () => {
   const { game, open, admin } = newGame();
   const m = market(game, open(admin));
-  assert.deepEqual([m.creator_starter, m.house_starter], [crumbs(5), crumbs(20)]);
+  assert.deepEqual([m.creator_starter, m.house_starter], [crumbs(5), crumbs(95)]);
   assert.equal(crumbsOf(game, admin), crumbs(495));
-  assert.equal(houseMarketsLeft(game, admin), 1);
+  assert.equal(houseMarketsLeft(game, admin), 3);
 });
 
 test("a player can put in a bigger starter, from their own crumbs", () => {
@@ -83,12 +83,12 @@ test("a player can put in a bigger starter, from their own crumbs", () => {
   const [ana, ben] = [add("ana"), add("ben")];
   const id = open(ana, { starter: crumbs(80) });
   const m = market(game, id);
-  assert.deepEqual([m.creator_starter, m.house_starter], [crumbs(80), crumbs(20)]);
+  assert.deepEqual([m.creator_starter, m.house_starter], [crumbs(80), crumbs(95)]);
   assert.equal(crumbsOf(game, ana), crumbs(420));
-  assert.ok(quoteBack(game, id, YES, crumbs(10)).oddsAfter[YES]! < 0.54, "calmer than the usual 62%");
+  assert.ok(quoteBack(game, id, YES, crumbs(10)).oddsAfter[YES]! < 0.525, "calmer than the usual 53%");
   for (const bad of [crumbs(4), -500, 500.5, NaN]) assert.throws(() => open(ana, { starter: bad }), /at least 5/);
   assert.throws(() => open(ana, { starter: crumbs(421) }), /only 420/);
-  assert.equal(houseMarketsLeft(game, ana), 1, "refused markets don't use up the allowance");
+  assert.equal(houseMarketsLeft(game, ana), 3, "refused markets don't use up the allowance");
   back(game, ben, id, NO, crumbs(10));
   resolve(game, ana, id, YES);
   assert.equal(crumbsOf(game, ana), crumbs(420), "the starter doesn't come back");
@@ -99,14 +99,14 @@ test("a small market: Ana backs Yes, Ben backs No, No wins", () => {
   const { game, add, open } = newGame();
   const [cat, ana, ben] = [add("cat"), add("ana"), add("ben")];
   const id = open(cat);
-  assert.equal(back(game, ana, id, YES, crumbs(20)).returns, 3279);
-  assert.equal(back(game, ben, id, NO, crumbs(30)).returns, 6160);
-  assert.equal(quoteCashOut(game, ana, id, YES, 100).returns, 739);
+  assert.equal(back(game, ana, id, YES, crumbs(20)).returns, 3756);
+  assert.equal(back(game, ben, id, NO, crumbs(30)).returns, 6144);
+  assert.equal(quoteCashOut(game, ana, id, YES, 100).returns, 1602);
   assert.equal(resolve(game, cat, id, NO), "resolved");
   assert.equal(crumbsOf(game, ana), crumbs(480));
-  assert.equal(crumbsOf(game, ben), crumbs(531.6));
+  assert.equal(crumbsOf(game, ben), crumbs(531.44));
   assert.equal(balance(game.db, market(game, id).account_id), 0, "leftovers went to the Bakery");
-  assert.equal(balance(game.db, BAKERY), -2000 + 7500 - 6160);
+  assert.equal(balance(game.db, BAKERY), -9500 + 15000 - 6144);
 });
 
 test("bets: at least 1 crumb, no more than you have, and not at worse odds than quoted", () => {
@@ -193,7 +193,7 @@ test("cancelling needs a reason, refunds whoever is down, and the Bakery covers 
   back(game, ben, id, YES, crumbs(200));
   cashOut(game, ana, id, YES, 100);
   const ahead = crumbsOf(game, ana) - crumbs(500);
-  assert.ok(ahead > crumbs(25), "Ana is up by more than the whole starter");
+  assert.ok(ahead > crumbs(100), "Ana is up by more than the whole starter");
   assert.throws(() => cancel(game, cat, id, "  "), /Say why/);
   cancel(game, cat, id, "the match was called off");
   assert.equal(crumbsOf(game, ben), crumbs(500), "Ben is made whole");

@@ -147,8 +147,8 @@ function card(game: Game, m: Market): Html {
 function newMarketForm(game: Game, me: number, form: URLSearchParams): Html {
   const left = houseMarketsLeft(game, me);
   const help = left > 0
-    ? `You pay this, and the Bakery adds ${fmt(RULES.houseStarter)}. It will do that for ${left} more of your markets this week.`
-    : "You pay this. The Bakery has backed all it will of yours this week, so a bigger starter helps.";
+    ? `You pay this, and we add ${fmt(RULES.houseStarter)}. You have ${left} more of those top-ups this week.`
+    : "You pay this. You have used all your top-ups this week, so a bigger starter helps.";
   return html`<details class="new"${form.has("title") && html` open`}>
   <summary class="button">Start a market</summary>
   <form method="post" action="/markets">
@@ -183,12 +183,11 @@ function you(game: Game, me: number): Html {
 }
 
 function leaderboard(game: Game, me: number): Html {
-  const bakery = reports.bakery(game);
   return html`<section>
   <h2>Most crumbs in hand</h2>
   <table class="board">
     <tbody>${reports.leaderboard(game).map((l, i) => html`<tr${l.playerId === me && html` class="mine"`}><td>${i + 1}</td><th scope="row">${l.username}</th><td>${fmt(l.crumbs)}${l.invested > 0 && html`<small>(+${fmt(l.invested)} in the oven)</small>`}</td></tr>`)}</tbody>
-    <tfoot><tr><td></td><th scope="row">The Bakery</th><td>${signed(bakery.crumbs)}</td></tr></tfoot>
+    ${isAdmin(game, me) && html`<tfoot><tr><td></td><th scope="row">The Bakery</th><td>${signed(reports.bakery(game).crumbs)}</td></tr></tfoot>`}
   </table>
 </section>`;
 }
